@@ -13,6 +13,7 @@ arch = flow
 # 	HRMHD          ! Hall reduced MHD
 # 	EMHD           ! electron MHD
 # 	MHD_COMP_ISOTH ! isothermal compressible MHD
+# 	SRMHD_COMP_ISOTH ! special-relativistic isothermal MHD
 MODEL = KRMHD
 
 # debug
