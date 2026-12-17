@@ -1,0 +1,57 @@
+! Uniform isothermal SRMHD state: D=1, S=0, B=0.
+! Build with MODEL=SRMHD_COMP_ISOTH and use this file as gallope.in.
+&parallelization
+  P_m = 1
+  P_s = 1
+/
+&box_parameters
+  lx = 1.d0
+  ly = 1.d0
+  lz = 1.d0
+  nlx = 8
+  nly = 8
+  nlz = 8
+/
+&time_parameters
+  dt = 0.01d0
+  nstep = 4
+  cfl = 0.5d0
+  reset_method = 'stop'
+/
+&scheme_parameters
+  time_step_scheme = 'eSSPIFRK3'
+/
+&operation_parameters
+  nonlinear = T
+/
+&physical_parameters
+  theta = 0.01d0
+  lmd = 0.025d0
+/
+&numerics_parameters
+  density_diffusion_form = 'strang_D'
+  filter_lnD = F
+  filter_mom = T
+  filter_mag = T
+/
+&srmhd_diagnostics
+  write_intvl_cons = 0.d0
+  budget = T
+/
+&force
+  driven = F
+/
+&reg_parameters
+  reg_on = F
+/
+&diagnostics_parameters
+  write_intvl = 0.d0
+  write_intvl_2D = 0.d0
+  write_intvl_3D = 0.d0
+/
+&restart_parameters
+  restart_dir = './restart/'
+/
+&initial_condition
+  init_type = 'zero'
+/

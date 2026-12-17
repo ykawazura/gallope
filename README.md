@@ -48,6 +48,35 @@ Set `MODEL` in `Makefile.in`:
 | `HRMHD`        | Hall reduced MHD (kinetic/inertial Alfvén waves; `phi`, `psi`, `upa`, `bpa`) |
 | `EMHD`         | Electron MHD with electron inertia (`bx`, `by`, `bz`) |
 | `MHD_COMP_ISOTH` | Isothermal compressible MHD (`lnrho`, `mx`, `my`, `mz`, `bx`, `by`, `bz`); shocks by shock viscosity and spectral vanishing viscosity; `eSSPIFRK3` only; `P_m = P_s = 1` and the GPU count must divide `nlx` and `nly` |
+| `SRMHD_COMP_ISOTH` | Special-relativistic isothermal MHD (`lnD`, `sx`, `sy`, `sz`, `bx`, `by`, `bz`), with split diffusion of the conserved density and transverse momentum forcing. Uses `eSSPIFRK3`, `P_m = P_s = 1`, and a GPU count that divides `nlx` and `nly`. |
+
+### Isothermal SRMHD
+
+Build with `make MODEL=SRMHD_COMP_ISOTH arch=<machine>` and use
+`input_example/SRMHD_COMP_ISOTH.in` as a starting point. The equation of state
+sets `theta = p/rho` in units with `c = 1`. The example selects
+`density_diffusion_form = 'strang_D'`, which applies two Fourier diffusion
+half steps to `D = rho*W` around eSSPIFRK3. Keep `filter_lnD = F` for density
+diffusion on `D`. Set a positive `lmd` or `lmd_h` to enable those half steps.
+The `log` setting applies diffusion to `ln D` and is the legacy comparator.
+The density-jump flux is selected with `reg_on = T`.
+
+Driving uses the existing Ornstein–Uhlenbeck process with transverse momentum
+forcing and the `mx` and `my` input field names. The same `stir_seed` repeats the
+native mode sequence for the same build and grid. Calliope and Gallope order
+their Fourier modes differently. Restart files store the fields and clock.
+The OU process initializes again at restart.
+
+Conservation and optional mass and energy budgets are written to
+`conservation.dat`, `budget.dat`, and, for active `strang_D`,
+`density_strang.dat`. Use `write_intvl_3D` for spectral snapshots. Checkpoints
+store `lnD,sx,sy,sz,bx,by,bz` in Gallope's `(kz_half,ky,kx)` layout. For a
+Calliope checkpoint from an unpruned grid, run the existing converter with its grid dimensions:
+
+```sh
+python3 tests/MHD_COMP_ISOTH/gallope_layout.py to-gallope CPU_RESTART GPU_RESTART \
+  --n NX NY NZ --fields lnD,sx,sy,sz,bx,by,bz --check
+```
 
 
 ---
@@ -75,7 +104,7 @@ Set the target environment (`arch`) and the physics model (`MODEL`).
 
 ```make
 arch = miyabi           # Loads configuration from arch/miyabi.in
-MODEL = MHD_INCOMP      # Options: MHD_INCOMP, RMHD, KRMHD, RRMHD, HRMHD, EMHD, MHD_COMP_ISOTH
+MODEL = MHD_INCOMP      # Options: MHD_INCOMP, RMHD, KRMHD, RRMHD, HRMHD, EMHD, MHD_COMP_ISOTH, SRMHD_COMP_ISOTH
 ````
 
 ### 2. Configure `arch/<arch>.in`
